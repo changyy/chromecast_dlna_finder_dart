@@ -39,7 +39,14 @@ class FakeMDnsClient extends MDnsClient {
     Function? onError,
   }) async {
     started = true;
+    starts++;
+    socketOnError = onError;
   }
+
+  /// The onError handed to start: what the real client passes to its
+  /// socket's listen. Null means a socket error would be unhandled.
+  Function? socketOnError;
+  int starts = 0;
 
   @override
   void stop() {
@@ -300,4 +307,59 @@ void main() {
     expect(thrown.toString(), contains('mDNS permission denied'));
     expect(client.sendFailures, 1, reason: 'stops at the first denial');
   });
+
+  test(
+    'socket error (errno 103) mid-scan is handled; next scan restarts',
+    () async {
+      final client = FakeMDnsClient();
+      final errors = await _uncaughtErrors(() async {
+        final scan = scanMdnsDevices(
+          serviceType: '_googlecast._tcp',
+          mdnsType: '_googlecast._tcp',
+          deviceFactory: _factory,
+          sharedClient: client,
+          stopClientOnFinish: false,
+          scanDuration: const Duration(seconds: 2),
+          sendQueryMessageInterval: const Duration(milliseconds: 30),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        expect(
+          client.socketOnError,
+          isNotNull,
+          reason: 'start must get onError, or socket errors are unhandled',
+        );
+        // What RawDatagramSocket's stream reports when Wi-Fi drops (Crashlytics,
+        // DLNA for Chromecast, Android, 2026-11).
+        (client.socketOnError! as void Function(Object))(
+          SocketException(
+            'Software caused connection abort',
+            osError: OSError('Software caused connection abort', 103),
+            address: InternetAddress.anyIPv4,
+            port: 5353,
+          ),
+        );
+        final sw = Stopwatch()..start();
+        await scan;
+        expect(
+          sw.elapsed,
+          lessThan(const Duration(seconds: 1)),
+          reason: 'the scan ends early once the client is stopped',
+        );
+        expect(client.started, isFalse);
+
+        final devices = await scanMdnsDevices(
+          serviceType: '_googlecast._tcp',
+          mdnsType: '_googlecast._tcp',
+          deviceFactory: _factory,
+          sharedClient: client,
+          stopClientOnFinish: false,
+          scanDuration: const Duration(milliseconds: 300),
+          sendQueryMessageInterval: const Duration(milliseconds: 100),
+        );
+        expect(client.starts, 2);
+        expect(devices, hasLength(1));
+      });
+      expect(errors, isEmpty, reason: 'error escaped: $errors');
+    },
+  );
 }

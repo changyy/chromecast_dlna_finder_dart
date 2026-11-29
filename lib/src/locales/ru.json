@@ -33,6 +33,7 @@
     "txt_map": "txtMap: {map}",
     "found_service": "Обнаружена служба: target={target}, port={port}, priority={priority}, weight={weight}",
     "lookup_after_stop": "Запрос mDNS пропущен, клиент уже остановлен: {error}",
-    "mdns_send_failed": "Запрос mDNS не отправлен (сеть): {error}"
+    "mdns_send_failed": "Запрос mDNS не отправлен (сеть): {error}",
+    "mdns_socket_error": "Ошибка сокета mDNS, клиент остановлен (сеть): {error}"
   }
 }

@@ -440,7 +440,21 @@ Future<void> _ensureClientStarted(
   }
   final future = () async {
     try {
-      await client.start();
+      // Without onError, an error on the client's socket (e.g.
+      // "Software caused connection abort", errno 103, when Wi-Fi drops) is
+      // unhandled and reaches the app's zone as a crash. Log it and stop the
+      // client: lookups in a running scan then end that scan, and the next
+      // scan starts the client again on a fresh socket.
+      await client.start(
+        onError: (Object e) {
+          logger.debug(
+            'debug.mdns_socket_error',
+            tag: logTag,
+            params: {'error': e.toString()},
+          );
+          stopMdnsClient(client);
+        },
+      );
       _mdnsClientStarted[client] = true;
       await logger.info('info.standard_mdns_port', tag: logTag);
     } on SocketException catch (e) {

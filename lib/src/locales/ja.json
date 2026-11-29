@@ -33,6 +33,7 @@
     "txt_map": "txtMap: {map}",
     "found_service": "サービスを発見: target={target}, port={port}, priority={priority}, weight={weight}",
     "lookup_after_stop": "mDNS クライアントは停止済みのため検索をスキップ: {error}",
-    "mdns_send_failed": "mDNS クエリを送信できません（ネットワーク）: {error}"
+    "mdns_send_failed": "mDNS クエリを送信できません（ネットワーク）: {error}",
+    "mdns_socket_error": "mDNS ソケットエラー、クライアントを停止（ネットワーク）: {error}"
   }
 }

@@ -33,6 +33,7 @@
     "txt_map": "TXT 映射：{map}",
     "found_service": "發現服務：目標={target}，埠={port}，優先級={priority}，權重={weight}",
     "lookup_after_stop": "mDNS 查詢略過，client 已停止：{error}",
-    "mdns_send_failed": "mDNS 查詢未送出（網路）：{error}"
+    "mdns_send_failed": "mDNS 查詢未送出（網路）：{error}",
+    "mdns_socket_error": "mDNS socket 錯誤，已停止用戶端（網路）：{error}"
   }
 }

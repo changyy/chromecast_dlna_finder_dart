@@ -1,3 +1,9 @@
+## 1.5.4
+
+- Fixed an uncaught `SocketException: Software caused connection abort (errno = 103), port = 5353` (Crashlytics, DLNA for Chromecast, Android): `MDnsClient.start` was called without `onError`, so an error on the client's socket when Wi-Fi dropped reached the app's zone as a crash.
+  - The error is logged (`debug.mdns_socket_error`) and the client is stopped: a running scan ends early, and the next scan starts the client again on a fresh socket.
+- Tests: one more case in `test/mdns_scanner_stop_test.dart`.
+
 ## 1.5.3
 
 - Fixed an uncaught `SocketException: Send failed (OS Error: Network is unreachable, errno = 101)` from `MDnsClient.lookup` (Crashlytics, DLNA for Chromecast, Android 12): when Wi-Fi dropped or switched during a scan, the periodic PTR query threw from its timer and crashed the app.

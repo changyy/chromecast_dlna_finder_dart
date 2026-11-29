@@ -33,6 +33,7 @@
     "txt_map": "txtMap: {map}",
     "found_service": "Serviço encontrado: target={target}, port={port}, priority={priority}, weight={weight}",
     "lookup_after_stop": "Consulta mDNS ignorada, cliente já parado: {error}",
-    "mdns_send_failed": "Consulta mDNS não enviada (rede): {error}"
+    "mdns_send_failed": "Consulta mDNS não enviada (rede): {error}",
+    "mdns_socket_error": "Erro de socket mDNS, cliente parado (rede): {error}"
   }
 }
